@@ -1,5 +1,5 @@
 import express from 'express';
-import { supabase } from '../utils/supabase.js'; // single import
+import { supabase } from "../utils/supabaseClient.js" // single import
 // remove duplicate: import { supabase } from '../utils/supabaseClient.js';
 
 export default function createDashboardRoutes(io) {

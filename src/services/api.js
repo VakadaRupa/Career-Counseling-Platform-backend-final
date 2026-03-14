@@ -1,79 +1,44 @@
-import express from "express";
+const BASE_URL = "http://localhost:3000/api";
 
-export default function createApiRouter(io) {
-  const router = express.Router();
+export const api = {
+  async get(endpoint) {
+    const res = await fetch(`${BASE_URL}${endpoint}`);
+    if (!res.ok) throw new Error("Request failed");
+    return res.json();
+  },
 
-  // In-memory database (temporary storage)
-  const db = {
-    activities: [],
-    platform_updates: [],
-    jobs: [],
-    resources: [],
-    forum_posts: [],
-    chats: [],
-    feedback: []
-  };
+  async post(endpoint, data) {
+    const res = await fetch(`${BASE_URL}${endpoint}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(data)
+    });
 
-  // ---------- GET ALL ----------
-  router.get("/:type", (req, res) => {
-    const { type } = req.params;
+    if (!res.ok) throw new Error("Request failed");
+    return res.json();
+  },
 
-    if (!db[type]) return res.status(404).json([]);
+  async put(endpoint, data) {
+    const res = await fetch(`${BASE_URL}${endpoint}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(data)
+    });
 
-    res.json(db[type]);
-  });
+    if (!res.ok) throw new Error("Request failed");
+    return res.json();
+  },
 
-  // ---------- CREATE ----------
-  router.post("/:type", (req, res) => {
-    const { type } = req.params;
+  async delete(endpoint) {
+    const res = await fetch(`${BASE_URL}${endpoint}`, {
+      method: "DELETE"
+    });
 
-    if (!db[type]) return res.status(404).json({});
-
-    const item = {
-      ...req.body,
-      id: Date.now().toString(),
-      created_at: new Date().toISOString()
-    };
-
-    db[type].unshift(item);
-
-    io.emit(`${type}:update`, db[type]);
-
-    res.status(201).json(item);
-  });
-
-  // ---------- UPDATE ----------
-  router.put("/:type/:id", (req, res) => {
-    const { type, id } = req.params;
-
-    if (!db[type]) return res.status(404).json({});
-
-    const index = db[type].findIndex(x => x.id === id);
-
-    if (index === -1) return res.status(404).json({});
-
-    db[type][index] = {
-      ...db[type][index],
-      ...req.body
-    };
-
-    io.emit(`${type}:update`, db[type]);
-
-    res.json(db[type][index]);
-  });
-
-  // ---------- DELETE ----------
-  router.delete("/:type/:id", (req, res) => {
-    const { type, id } = req.params;
-
-    if (!db[type]) return res.status(404).json({});
-
-    db[type] = db[type].filter(x => x.id !== id);
-
-    io.emit(`${type}:update`, db[type]);
-
-    res.json({ success: true });
-  });
-
-  return router;
-}
+    if (!res.ok) throw new Error("Request failed");
+    return res.json();
+  }
+};
